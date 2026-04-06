@@ -1,0 +1,321 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// 0. MULTI-TENANT (ŞİRKET / SAAS) YÖNETİMİ
+// ============================================
+model Sirket {
+  id        Int       @id @default(autoincrement())
+  ad        String
+  telefon   String?
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  deletedAt DateTime?
+
+  Kullanicilar    Kullanici[]
+  Cariler         Cari[]
+  Kategoriler     Kategori[]
+  StokKartlari    StokKarti[]
+  UretimPartiler  UretimParti[]
+  Giderler        Gider[]
+  CekSenetler     CekSenet[]
+  EmanetTohumlar  EmanetTohum[]
+  StokHareketleri StokHareketi[]
+  FinansIslemleri FinansIslem[]
+  TeslimatFisleri TeslimatFisi[]
+}
+
+// ============================================
+// 1. KULLANICI VE YETKİLENDİRME (RBAC)
+// ============================================
+enum Role {
+  ADMIN
+  MUHASEBE
+  SERA_PERSONELI
+}
+
+model Kullanici {
+  id        Int       @id @default(autoincrement())
+  sirketId  Int
+  sirket    Sirket    @relation(fields: [sirketId], references: [id])
+  adSoyad   String
+  email     String    @unique
+  sifre     String
+  rol       Role      @default(SERA_PERSONELI)
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  deletedAt DateTime?
+
+  StokHareketleri StokHareketi[]
+  TeslimatFisleri TeslimatFisi[]
+}
+
+// ============================================
+// 2. CARİ HESAPLAR
+// ============================================
+enum CariTip {
+  MUSTERI
+  TEDARIKCI
+}
+
+model Cari {
+  id        Int       @id @default(autoincrement())
+  sirketId  Int
+  sirket    Sirket    @relation(fields: [sirketId], references: [id])
+  tip       CariTip
+  adSoyad   String
+  telefon   String?
+  adres     String?
+  bakiye    Decimal   @default(0.00) @db.Decimal(10, 2)
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  deletedAt DateTime?
+
+  Giderler       Gider[]
+  FinansIslemler FinansIslem[]
+  CekSenetler    CekSenet[]
+  EmanetTohumlar EmanetTohum[]
+  UretimPartiler UretimParti[]
+}
+
+// ============================================
+// 3. STOK VE LOJİSTİK
+// ============================================
+enum KategoriTip {
+  URUN_TOHUM
+  SARF_MALZEME
+  KIMYASAL
+  GIDER
+}
+
+model Kategori {
+  id       Int         @id @default(autoincrement())
+  sirketId Int
+  sirket   Sirket      @relation(fields: [sirketId], references: [id])
+  ad       String
+  tip      KategoriTip
+
+  StokKartlari StokKarti[]
+  Giderler     Gider[]
+}
+
+model StokKarti {
+  id           Int       @id @default(autoincrement())
+  sirketId     Int
+  sirket       Sirket    @relation(fields: [sirketId], references: [id])
+  kategoriId   Int
+  kategori     Kategori  @relation(fields: [kategoriId], references: [id])
+  ad           String
+  birim        String    
+  guncelMiktar Decimal   @default(0) 
+  birimMaliyet Decimal   @default(0.00) @db.Decimal(10, 2)
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  deletedAt    DateTime?
+
+  UretimPartiler UretimParti[]
+  StokHareketler StokHareketi[]
+}
+
+enum StokIslemTipi {
+  ALIM
+  URETIME_CIKIS
+  SATIS
+  FIRE
+}
+
+model StokHareketi {
+  id            Int           @id @default(autoincrement())
+  sirketId      Int
+  sirket        Sirket        @relation(fields: [sirketId], references: [id])
+  stokKartiId   Int
+  stokKarti     StokKarti     @relation(fields: [stokKartiId], references: [id])
+  kullaniciId   Int           
+  kullanici     Kullanici     @relation(fields: [kullaniciId], references: [id]) 
+  islemTipi     StokIslemTipi
+  miktar        Decimal
+  tarih         DateTime      @default(now())
+  uretimPartiId Int?
+  uretimParti   UretimParti?  @relation(fields: [uretimPartiId], references: [id])
+  aciklama      String?
+  isActive      Boolean       @default(true)
+  deletedAt     DateTime?
+}
+
+// ============================================
+// 4. ÜRETİM VE FASON YÖNETİMİ
+// ============================================
+enum EmanetTohumDurum {
+  BEKLEMEDE
+  EKILIYOR
+  KISMI_TESLIM
+  TESLIM_EDILDI
+}
+
+model EmanetTohum {
+  id                 Int              @id @default(autoincrement())
+  sirketId           Int
+  sirket             Sirket           @relation(fields: [sirketId], references: [id])
+  cariId             Int
+  cari               Cari             @relation(fields: [cariId], references: [id])
+  cins               String
+  miktar             Int
+  kalanMiktar        Int
+  teslimAlinmaTarihi DateTime         @default(now())
+  durum              EmanetTohumDurum @default(BEKLEMEDE)
+  isActive           Boolean          @default(true)
+  deletedAt          DateTime?
+  
+  UretimPartiler   UretimParti[]
+  TeslimatFisleri  TeslimatFisi[]
+}
+
+enum UretimPartiTip {
+  STANDART_URETIM
+  FASON_URETIM
+}
+
+enum UretimPartiDurum {
+  TOHUMDA
+  CIMLENDIRMEDE
+  SERADA
+  SATISA_HAZIR
+  KISMI_TESLIM
+  TESLIM_EDILDI
+}
+
+model UretimParti {
+  id                    Int              @id @default(autoincrement())
+  sirketId              Int
+  sirket                Sirket           @relation(fields: [sirketId], references: [id])
+  tip                   UretimPartiTip
+  cariId                Int?             
+  cari                  Cari?            @relation(fields: [cariId], references: [id])
+  stokKartiId           Int?             
+  stokKarti             StokKarti?       @relation(fields: [stokKartiId], references: [id])
+  emanetTohumId         Int?             
+  emanetTohum           EmanetTohum?     @relation(fields: [emanetTohumId], references: [id])
+  ekilenTohumMiktari    Int
+  beklenenFideSayisi    Int
+  gerceklesenFideSayisi Int?             
+  ekimTarihi            DateTime         @default(now())
+  durum                 UretimPartiDurum @default(TOHUMDA)
+  isActive              Boolean          @default(true)
+  deletedAt             DateTime?
+
+  Giderler        Gider[]
+  TeslimatFisleri TeslimatFisi[]
+  StokHareketler  StokHareketi[]
+}
+
+model TeslimatFisi {
+  id                 Int          @id @default(autoincrement())
+  sirketId           Int
+  sirket             Sirket       @relation(fields: [sirketId], references: [id])
+  uretimPartiId      Int?
+  uretimParti        UretimParti? @relation(fields: [uretimPartiId], references: [id])
+  emanetTohumId      Int?
+  emanetTohum        EmanetTohum? @relation(fields: [emanetTohumId], references: [id])
+  kullaniciId        Int          
+  kullanici          Kullanici    @relation(fields: [kullaniciId], references: [id]) 
+  teslimEdilenMiktar Int
+  tarih              DateTime     @default(now())
+  teslimAlanKisi     String?
+  aciklama           String?
+  isActive           Boolean      @default(true)
+  deletedAt          DateTime?
+}
+
+// ============================================
+// 5. FİNANS VE GİDER YÖNETİMİ
+// ============================================
+model Gider {
+  id            Int          @id @default(autoincrement())
+  sirketId      Int
+  sirket        Sirket       @relation(fields: [sirketId], references: [id])
+  kategoriId    Int
+  kategori      Kategori     @relation(fields: [kategoriId], references: [id])
+  uretimPartiId Int?
+  uretimParti   UretimParti? @relation(fields: [uretimPartiId], references: [id])
+  cariId        Int?         
+  cari          Cari?        @relation(fields: [cariId], references: [id])
+  tutar         Decimal      @db.Decimal(10, 2)
+  tarih         DateTime     @default(now())
+  aciklama      String?
+  isActive      Boolean      @default(true)
+  deletedAt     DateTime?
+}
+
+enum IslemYonu {
+  BORCLANMA
+  TAHSILAT
+  ODEME
+}
+
+enum OdemeYontemi {
+  NAKIT
+  KREDI_KARTI
+  CEK
+  SENET
+  HAVALE_EFT
+}
+
+model FinansIslem {
+  id           Int          @id @default(autoincrement())
+  sirketId     Int
+  sirket       Sirket       @relation(fields: [sirketId], references: [id])
+  cariId       Int
+  cari         Cari         @relation(fields: [cariId], references: [id])
+  islemYonu    IslemYonu
+  tutar        Decimal      @db.Decimal(10, 2)
+  odemeYontemi OdemeYontemi
+  tarih        DateTime     @default(now())
+  aciklama     String?
+  isActive     Boolean      @default(true)
+  deletedAt    DateTime?
+}
+
+enum BelgeTipi {
+  CEK
+  SENET
+}
+
+enum BelgeYonu {
+  ALINAN
+  VERILEN
+}
+
+enum BelgeDurum {
+  BEKLIYOR
+  KISMI_TAHSIL_EDILDI
+  TAHSIL_EDILDI
+  ODENDI
+  CIRO_EDILDI
+  KARSILIKSIZ
+}
+
+model CekSenet {
+  id               Int        @id @default(autoincrement())
+  sirketId         Int
+  sirket           Sirket     @relation(fields: [sirketId], references: [id])
+  belgeTipi        BelgeTipi
+  yon              BelgeYonu
+  cariId           Int
+  cari             Cari       @relation(fields: [cariId], references: [id])
+  toplamTutar      Decimal    @db.Decimal(10, 2)
+  odenenTutar      Decimal    @default(0.00) @db.Decimal(10, 2)
+  kalanBakiye      Decimal    @db.Decimal(10, 2)
+  vadeTarihi       DateTime
+  duzenlenmeTarihi DateTime   @default(now())
+  durum            BelgeDurum @default(BEKLIYOR)
+  bankaBilgisi     String?
+  belgeNo          String?
+  isActive         Boolean    @default(true)
+  deletedAt        DateTime?
+}
