@@ -1,93 +1,99 @@
-import { getTeslimatVeSatisGecmisi } from "@/lib/actions/teslimat";
-import { PackageCheck, CalendarDays, UserSquare2 } from "lucide-react";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import dayjs from "dayjs";
-import 'dayjs/locale/tr';
-dayjs.locale('tr');
+﻿import { getTeslimatlar, getTeslimEdilebilirUretimler } from "@/lib/actions/teslimat";
+import { Truck, PackageCheck, UserCircle, Calendar } from "lucide-react";
+import TeslimatEkleModal from "./TeslimatEkleModal";
 
 export default async function TeslimatlarPage() {
-    const gecmisSatislar = await getTeslimatVeSatisGecmisi();
+    const teslimatlar = await getTeslimatlar();
+    const uretimler = await getTeslimEdilebilirUretimler();
+
+    const formatNumber = (val: number) => new Intl.NumberFormat('tr-TR').format(val);
 
     return (
-        <div className="p-6 md:p-10 max-w-6xl mx-auto space-y-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+        <div className="p-6 md:p-10 max-w-7xl mx-auto space-y-8">
+            
+            {/* Üst Kısım: Başlık & Ekleme Butonu */}
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-zinc-950 p-6 rounded-2xl shadow-sm border border-zinc-200 dark:border-zinc-800">
                 <div>
-                    <h1 className="text-2xl font-extrabold flex items-center gap-3 text-slate-800">
-                        <PackageCheck className="text-emerald-600 w-8 h-8" />
-                        Geçmiş Satış ve Teslimatlar
+                    <h1 className="text-3xl font-extrabold flex items-center gap-3 text-zinc-900 dark:text-zinc-50">
+                        <Truck className="text-blue-600 w-8 h-8" />
+                        Satış ve Teslimat Yönetimi
                     </h1>
-                    <p className="text-muted-foreground mt-1">
-                        Üretimden çıkıp doğrudan müşteriye satılan fidelerin (Standart veya Fason) arşiv kayıtları.
-                    </p>
+                    <p className="text-muted-foreground text-lg mt-1">Hazır fidelerin müşteriye sevkiyatı ve faturalandırma (İrsaliye) işlemleri.</p>
                 </div>
+
+                {/* Client Component olan Dialog Modal */}
+                <TeslimatEkleModal uretimler={uretimler} />
             </div>
 
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-                <div className="p-6 border-b border-slate-100 bg-slate-50/50">
-                    <h3 className="font-bold text-lg text-slate-800">Tüm Kesilmiş Fatura / Fişler</h3>
+            {/* Alt Kısım: Teslimat Listesi */}
+            <div className="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-sm overflow-hidden">
+                <div className="px-6 py-5 border-b border-zinc-100 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50 flex items-center gap-2">
+                    <PackageCheck className="w-5 h-5 text-zinc-500" />
+                    <h3 className="font-semibold text-lg text-zinc-900 dark:text-zinc-100">Geçmiş Teslimat Fişleri</h3>
                 </div>
-                <div className="overflow-x-auto">
-                    <Table>
-                        <TableHeader>
-                            <TableRow className="bg-slate-50/50">
-                                <TableHead className="font-bold text-slate-700 w-36">Tarih</TableHead>
-                                <TableHead className="font-bold text-slate-700">Müşteri / Alıcı</TableHead>
-                                <TableHead className="font-bold text-slate-700">Parti No</TableHead>
-                                <TableHead className="text-right font-bold text-slate-700">Teslim Adedi</TableHead>
-                                <TableHead className="text-right font-bold text-slate-700">Birim Fiyat</TableHead>
-                                <TableHead className="text-right font-bold text-slate-700">Toplam Fatura</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {gecmisSatislar.length === 0 ? (
-                                <TableRow>
-                                    <TableCell colSpan={6} className="text-center h-32 text-muted-foreground font-medium">
-                                        Henüz hiç fide teslimatı veya satışı gerçekleşmemiş.
-                                    </TableCell>
-                                </TableRow>
-                            ) : (
-                                gecmisSatislar.map((satis) => {
-                                    // Örnek açıklama: Fide Teslimatı - Parti #12 - 85.000 Adet x 10 ₺
-                                    const aciklama = satis.aciklama || "";
-                                    const partiMatch = aciklama.match(/Parti #(\d+)/);
-                                    const adetFiyatMatch = aciklama.match(/- ([\d\.,]+) Adet x ([\d\.,]+) ₺/);
 
-                                    const partiNo = partiMatch ? partiMatch[1] : "?";
-                                    const adetStr = adetFiyatMatch ? adetFiyatMatch[1] : "?";
-                                    const fiyatStr = adetFiyatMatch ? adetFiyatMatch[2] : "?";
+                {/* Tablo */}
+                <div className="overflow-x-auto">
+                    <table className="w-full text-sm text-left">
+                        <thead className="bg-zinc-50 dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 uppercase text-xs text-zinc-500 font-semibold h-14">
+                            <tr>
+                                <th className="px-6 py-3 font-medium">Fiş No</th>
+                                <th className="px-6 py-3 font-medium">Müşteri / Cari</th>
+                                <th className="px-6 py-3 font-medium">Üretilen Ürün</th>
+                                <th className="px-6 py-3 font-medium">Teslim Edilen Miktar</th>
+                                <th className="px-6 py-3 font-medium">Teslim Alan (Şoför)</th>
+                                <th className="px-6 py-3 font-medium text-right">Tarih</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/60 text-zinc-700 dark:text-zinc-300">
+                            {teslimatlar.length === 0 ? (
+                                <tr>
+                                    <td colSpan={6} className="text-center h-32 text-muted-foreground italic">
+                                        Henüz hiç teslimat fişi kesilmemiş.
+                                    </td>
+                                </tr>
+                            ) : (
+                                teslimatlar.map((fis) => {
+                                    const isCustomerSeed = fis.uretimParti?.tip === "FASON_URETIM";
+                                    const productName = isCustomerSeed 
+                                        ? fis.uretimParti?.emanetTohum?.cins 
+                                        : fis.uretimParti?.stokKarti?.ad;
 
                                     return (
-                                        <TableRow key={satis.id} className="hover:bg-slate-50 transition-colors">
-                                            <TableCell className="font-medium text-slate-500 whitespace-nowrap">
+                                        <tr key={fis.id} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/20 transition-colors h-16">
+                                            <td className="px-6 py-4 whitespace-nowrap font-mono text-zinc-500">
+                                                #TSL-{fis.id.toString().padStart(4, '0')}
+                                            </td>
+                                            <td className="px-6 py-4 font-bold text-zinc-900 dark:text-zinc-100">
                                                 <div className="flex items-center gap-2">
-                                                    <CalendarDays className="w-4 h-4 text-slate-400" />
-                                                    {dayjs(satis.tarih).format("DD MMM YYYY, HH:mm")}
+                                                    <UserCircle className="w-4 h-4 text-zinc-400" />
+                                                    {fis.uretimParti?.cari?.adSoyad || "Bilinmiyor"}
                                                 </div>
-                                            </TableCell>
-                                            <TableCell className="font-bold text-slate-800">
-                                                <div className="flex items-center gap-2">
-                                                    <UserSquare2 className="w-4 h-4 text-emerald-600/70" />
-                                                    {satis.cari?.adSoyad}
+                                            </td>
+                                            <td className="px-6 py-4 font-medium text-blue-700 dark:text-blue-400">
+                                                {productName || "Veri Yok"}
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <span className="font-bold text-lg text-emerald-600 dark:text-emerald-500 mr-1">
+                                                    {formatNumber(fis.teslimEdilenMiktar)}
+                                                </span>
+                                                <span className="text-xs text-zinc-400">Adet Fide</span>
+                                            </td>
+                                            <td className="px-6 py-4 text-zinc-600 dark:text-zinc-400">
+                                                {fis.teslimAlanKisi || "-"}
+                                            </td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-right text-zinc-500 font-medium">
+                                                <div className="flex items-center justify-end gap-2">
+                                                    <Calendar className="w-4 h-4 opacity-50" />
+                                                    {fis.tarih.toLocaleDateString('tr-TR')}
                                                 </div>
-                                            </TableCell>
-                                            <TableCell className="text-slate-500 font-bold text-xs tracking-wider">
-                                                <span className="bg-slate-100 px-2 py-1 rounded">#{partiNo}</span>
-                                            </TableCell>
-                                            <TableCell className="text-right font-black text-slate-800">
-                                                {adetStr} Adet
-                                            </TableCell>
-                                            <TableCell className="text-right font-semibold text-slate-600">
-                                                {fiyatStr} ₺
-                                            </TableCell>
-                                            <TableCell className="text-right font-extrabold text-emerald-600 text-[1.1rem]">
-                                                {Number(satis.tutar).toLocaleString("tr-TR", { minimumFractionDigits: 2 })} ₺
-                                            </TableCell>
-                                        </TableRow>
+                                            </td>
+                                        </tr>
                                     );
                                 })
                             )}
-                        </TableBody>
-                    </Table>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>

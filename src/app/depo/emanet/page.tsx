@@ -1,105 +1,90 @@
-import { getMusteriler, getEmanetTohumlar, createEmanetTohum } from "@/lib/actions/depo";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { PackageOpen, Plus } from "lucide-react";
+﻿import { getMusteriler, getEmanetTohumlar } from "@/lib/actions/depo";
+import { PackageOpen } from "lucide-react";
+import EmanetForm from "./EmanetForm";
+
+function EmanetBudge({ durum }: { durum: string }) {
+    switch (durum) {
+        case "BEKLEMEDE":
+            return <span className="px-3 py-1 bg-zinc-100 text-zinc-600 border border-zinc-200 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-300 rounded-full text-xs font-semibold shadow-sm">Beklemede</span>;
+        case "EKILIYOR":
+            return <span className="px-3 py-1 bg-blue-100 text-blue-700 border border-blue-200 dark:bg-blue-900/30 dark:border-blue-800 dark:text-blue-400 rounded-full text-xs font-semibold shadow-sm">Ekiliyor</span>;
+        case "KISMI_TESLIM":
+            return <span className="px-3 py-1 bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-900/30 dark:border-amber-800 dark:text-amber-400 rounded-full text-xs font-semibold shadow-sm">Kısmi Teslim</span>;
+        case "TESLIM_EDILDI":
+            return <span className="px-3 py-1 bg-emerald-100 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/30 dark:border-emerald-800 dark:text-emerald-400 rounded-full text-xs font-semibold shadow-sm">Tamamlandı</span>;
+        default:
+            return <span className="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-semibold">{durum}</span>;
+    }
+}
 
 export default async function EmanetTohumPage() {
     const musteriler = await getMusteriler();
     const emanetler = await getEmanetTohumlar();
 
+    // Numara formatlama
+    const fn = (val: number) => new Intl.NumberFormat('tr-TR').format(val);
+
     return (
-        <div className="p-6 md:p-10 max-w-5xl mx-auto space-y-6">
+        <div className="p-6 md:p-10 max-w-6xl mx-auto space-y-8">
             {/* HEADER */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
-                <div>
-                    <h1 className="text-2xl font-extrabold flex items-center gap-3 text-slate-800">
-                        <PackageOpen className="text-primary w-8 h-8" />
-                        Emanet Fason Tohum (Müşteri)
-                    </h1>
-                    <p className="text-muted-foreground mt-1">Müşterilerin fason üretime girmesi için getirdikleri tohum havuzu.</p>
-                </div>
-
-                <Dialog>
-                    <DialogTrigger asChild>
-                        <Button size="lg" className="rounded-xl shadow-md active:scale-95 transition-all bg-primary hover:bg-primary/90 text-white">
-                            <Plus className="w-5 h-5 mr-2" /> Tohum Kabul Et
-                        </Button>
-                    </DialogTrigger>
-                    <DialogContent className="sm:max-w-[425px] rounded-2xl">
-                        <DialogHeader>
-                            <DialogTitle className="text-xl font-bold">Fason Tohum Teslim Alma</DialogTitle>
-                        </DialogHeader>
-                        <form action={createEmanetTohum} className="space-y-4 pt-4">
-                            <div className="space-y-2">
-                                <Label className="font-semibold text-slate-700">Müşteri (Kim Getirdi?)</Label>
-                                <Select name="cariId" required>
-                                    <SelectTrigger className="h-12 rounded-xl border-slate-200"><SelectValue placeholder="Müşteri Seçimi" /></SelectTrigger>
-                                    <SelectContent>
-                                        {musteriler.map(m => <SelectItem key={m.id} value={m.id.toString()}>{m.adSoyad}</SelectItem>)}
-                                    </SelectContent>
-                                </Select>
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label className="font-semibold text-slate-700">Getirilen Tohum Cinsi (Serbest Metin)</Label>
-                                <Input name="cins" required className="h-12 rounded-xl" placeholder="Örn: Torbastı F1 Karpuz Tohumu" />
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label className="font-semibold text-slate-700">Adet Miktarı (Tohum Sayısı)</Label>
-                                <Input name="miktar" type="number" required className="h-12 rounded-xl" placeholder="Örn: 100000" />
-                            </div>
-                            <p className="text-[0.80rem] text-slate-500 font-medium pb-2 bg-slate-50 p-3 rounded-xl border border-slate-100">
-                                Bu kayıtlar doğrudan fason üretim havuzuna akar, maliyetli stoklarınıza asla karışmaz. Sadece izleme ve zimmet sağlar.
-                            </p>
-
-                            <Button type="submit" className="w-full h-12 rounded-xl text-lg font-bold">Kaydet & Teslim Al</Button>
-                        </form>
-                    </DialogContent>
-                </Dialog>
+            <div>
+                <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
+                    <PackageOpen className="w-8 h-8 text-primary" />
+                    Emanet Tohum Yönetimi
+                </h1>
+                <p className="text-muted-foreground text-lg mt-2">Müşterilerin fason üretime girmesi için getirdikleri tohum havuzu.</p>
             </div>
 
-            {/* LIST */}
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 overflow-hidden">
-                <h3 className="font-bold text-lg text-slate-800 mb-4 px-1">Ön Hazırlık Havuzu (Emanetler)</h3>
+            {/* Üst Kısım: Form Component */}
+            <EmanetForm musteriler={musteriler} />
+
+            {/* Alt Kısım: Tablo */}
+            <div className="bg-white dark:bg-zinc-950 rounded-2xl shadow-sm border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+                <div className="px-6 py-4 border-b border-zinc-100 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50">
+                    <h3 className="font-semibold text-lg text-zinc-900 dark:text-zinc-100">Güncel Emanet Tohumlar</h3>
+                </div>
                 <div className="overflow-x-auto">
-                    <Table>
-                        <TableHeader>
-                            <TableRow className="bg-slate-50/50">
-                                <TableHead className="font-bold text-slate-700">Tarih</TableHead>
-                                <TableHead className="font-bold text-slate-700">Getiren Müşteri</TableHead>
-                                <TableHead className="font-bold text-slate-700">Tohum Cinsi</TableHead>
-                                <TableHead className="font-bold text-slate-700">Kalan / Toplam</TableHead>
-                                <TableHead className="font-bold text-slate-700 h-12">Durum</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
+                    <table className="w-full text-sm text-left">
+                        <thead className="bg-zinc-50 dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 uppercase text-xs text-zinc-500 font-semibold h-12">
+                            <tr>
+                                <th className="px-6 py-3 font-medium">Tarih</th>
+                                <th className="px-6 py-3 font-medium">Müşteri Adı</th>
+                                <th className="px-6 py-3 font-medium">Tohum Cinsi</th>
+                                <th className="px-6 py-3 font-medium tracking-wide">Kalan / Toplam Miktar</th>
+                                <th className="px-6 py-3 font-medium">Durum</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/60 text-zinc-700 dark:text-zinc-300">
                             {emanetler.length === 0 ? (
-                                <TableRow><TableCell colSpan={5} className="text-center h-24 text-muted-foreground">Kayıtlı emanet tohum yok.</TableCell></TableRow>
+                                <tr>
+                                    <td colSpan={5} className="text-center h-24 text-muted-foreground italic">
+                                        Kayıtlı emanet tohum bulunamadı.
+                                    </td>
+                                </tr>
                             ) : (
                                 emanetler.map((e) => (
-                                    <TableRow key={e.id} className="hover:bg-slate-50 transition-colors">
-                                        <TableCell className="font-medium text-slate-600">{e.teslimAlinmaTarihi.toLocaleDateString('tr-TR')}</TableCell>
-                                        <TableCell className="font-extrabold text-slate-800 text-[1rem]">{e.cari.adSoyad}</TableCell>
-                                        <TableCell className="text-slate-600 font-bold">{e.cins}</TableCell>
-                                        <TableCell className="font-bold">
-                                            <span className="text-primary text-xl tracking-tight">{e.kalanMiktar.toLocaleString('tr-TR')}</span>
-                                            <span className="text-xs text-slate-400 font-medium ml-1">/ {e.miktar.toLocaleString('tr-TR')} adet</span>
-                                        </TableCell>
-                                        <TableCell>
-                                            <span className={`px-4 py-1.5 rounded-full text-xs font-bold border ${e.durum === 'BEKLEMEDE' ? 'bg-orange-100 text-orange-700 border-orange-200 shadow-sm' : 'bg-primary/10 text-primary border-primary/20'}`}>
-                                                {e.durum}
-                                            </span>
-                                        </TableCell>
-                                    </TableRow>
+                                    <tr key={e.id} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/20 transition-colors">
+                                        <td className="px-6 py-4 whitespace-nowrap text-zinc-500">
+                                            {e.teslimAlinmaTarihi.toLocaleDateString('tr-TR')}
+                                        </td>
+                                        <td className="px-6 py-4 font-semibold text-zinc-900 dark:text-zinc-100">
+                                            {e.cari.adSoyad}
+                                        </td>
+                                        <td className="px-6 py-4 font-medium">
+                                            {e.cins}
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            <span className="font-bold text-primary mr-1 text-base">{fn(e.kalanMiktar)}</span>
+                                            <span className="text-zinc-400 text-xs">/ {fn(e.miktar)} adet</span>
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap">
+                                            <EmanetBudge durum={e.durum} />
+                                        </td>
+                                    </tr>
                                 ))
                             )}
-                        </TableBody>
-                    </Table>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>

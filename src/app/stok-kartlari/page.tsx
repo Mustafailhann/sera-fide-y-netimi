@@ -26,10 +26,8 @@ export default async function StokKartlariPage() {
                 <div className="flex flex-col sm:flex-row gap-3">
                     {/* KATEGORİ EKLEME */}
                     <Dialog>
-                        <DialogTrigger asChild>
-                            <Button variant="outline" size="lg" className="rounded-xl shadow-sm hover:border-primary/50 text-slate-700 bg-slate-50">
-                                <FolderPlus className="w-5 h-5 mr-2 text-primary" /> Kategori Ekle
-                            </Button>
+                        <DialogTrigger className="inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input h-11 px-8 rounded-xl shadow-sm hover:border-primary/50 text-slate-700 bg-slate-50 text-base">
+                            <FolderPlus className="w-5 h-5 mr-2 text-primary" /> Kategori Ekle
                         </DialogTrigger>
                         <DialogContent className="sm:max-w-[425px] rounded-2xl">
                             <DialogHeader>
@@ -61,10 +59,8 @@ export default async function StokKartlariPage() {
 
                     {/* STOK KARTI EKLEME */}
                     <Dialog>
-                        <DialogTrigger asChild>
-                            <Button size="lg" className="rounded-xl shadow-md active:scale-95 transition-all">
-                                <PlusSquare className="w-5 h-5 mr-2" /> Yeni Stok Kartı
-                            </Button>
+                        <DialogTrigger className="inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 h-11 px-8 bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl shadow-md active:scale-95 text-base">
+                            <PlusSquare className="w-5 h-5 mr-2" /> Yeni Stok Kartı
                         </DialogTrigger>
                         <DialogContent className="sm:max-w-[425px] rounded-2xl">
                             <DialogHeader>

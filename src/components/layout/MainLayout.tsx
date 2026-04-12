@@ -1,5 +1,5 @@
 "use client";
-import { Home, Factory, PackageOpen, CircleDollarSign, Plus, ScrollText, Sprout, HandCoins, Receipt, Users, LogOut, PackageCheck } from "lucide-react";
+import { Home, Factory, PackageOpen, CircleDollarSign, Plus, ScrollText, Sprout, HandCoins, Receipt, Users, LogOut, PackageCheck, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
@@ -48,13 +48,23 @@ export function MainLayout({ children, user }: { children: React.ReactNode, user
                     })}
                 </nav>
 
-                <div className="p-5 relative z-10 mt-auto">
+                  <div className="p-5 pb-6 relative z-10 mt-auto flex flex-col gap-3">
+                      {/* Developer Signature */}
+                      <div className="text-xs font-bold text-primary/80 tracking-widest text-center uppercase drop-shadow-sm">
+                          GELİŞTİRİCİ MUSTAFA İLHAN
+                      </div>
+
                     <div className="bg-white/5 border border-white/10 p-4 rounded-2xl flex flex-col gap-4 shadow-inner">
                         <div className="flex flex-col gap-0.5">
                             <span className="font-extrabold text-white text-[1.1rem] leading-tight block truncate pl-1">{user?.adSoyad}</span>
                             <span className="text-[0.65rem] font-black text-primary uppercase tracking-widest bg-primary/10 w-max px-2 py-0.5 mt-1 rounded border border-primary/20">{user?.rol.replace('_', ' ')}</span>
                         </div>
-                        <form action={logoutAction}>
+                        <Link href="/ayarlar">
+                              <Button variant="ghost" className="w-full text-slate-400 hover:bg-primary/20 hover:text-primary justify-start px-4 h-12 rounded-xl font-bold transition-colors">
+                                  <Settings className="w-5 h-5 mr-3" /> Ayarlar & Şifreifre
+                              </Button>
+                          </Link>
+                          <form action={logoutAction}>
                             <Button type="submit" variant="ghost" className="w-full text-slate-400 hover:bg-red-500/20 hover:text-red-400 justify-start px-4 h-12 rounded-xl font-bold transition-colors">
                                 <LogOut className="w-5 h-5 mr-3" /> Güvenli Çıkış
                             </Button>
@@ -149,3 +159,5 @@ export function MainLayout({ children, user }: { children: React.ReactNode, user
         </div>
     );
 }
+
+

@@ -17,14 +17,14 @@ export async function createNakitIslem(formData: FormData) {
     if (!cariId || !tutar) throw new Error("Tutar ve Cari seçimi zorunludur.");
 
     await db.$transaction(async (tx) => {
-        await tx.finansIslem.create({
+        await tx.financeTransaction.create({
             data: {
                 sirketId: DEFAULT_SIRKET_ID,
                 cariId,
-                islemYonu,
-                tutar,
-                odemeYontemi,
-                aciklama
+                type: islemYonu === "TAHSILAT" ? "INCOME" as any : "EXPENSE" as any,
+                amount: tutar,
+                paymentMethod: odemeYontemi as any,
+                description: aciklama
             }
         });
 
@@ -72,14 +72,14 @@ export async function createCekSenet(formData: FormData) {
             data: { bakiye: { increment: -toplamTutar } }
         });
 
-        await tx.finansIslem.create({
+        await tx.financeTransaction.create({
             data: {
                 sirketId: DEFAULT_SIRKET_ID,
                 cariId,
-                islemYonu: yon === "ALINAN" ? "TAHSILAT" : "ODEME",
-                tutar: toplamTutar,
-                odemeYontemi: belgeTipi === "CEK" ? "CEK" : "SENET",
-                aciklama: `Kıymetli Evrak: ${bankaBilgisi} | Vade: ${vadeTarihi}`
+                type: yon === "ALINAN" ? "INCOME" as any : "EXPENSE" as any,
+                amount: toplamTutar,
+                paymentMethod: belgeTipi === "CEK" ? "CHECK" as any : "PROMISSORY_NOTE" as any,
+                description: `Kıymetli Evrak: ${bankaBilgisi} | Vade: ${vadeTarihi}`
             }
         });
     });
@@ -104,14 +104,14 @@ export async function ciroEt(cekId: number, hedefCariId: number) {
             data: { durum: "CIRO_EDILDI" }
         });
 
-        await tx.finansIslem.create({
+        await tx.financeTransaction.create({
             data: {
                 sirketId: DEFAULT_SIRKET_ID,
                 cariId: hedefCariId,
-                islemYonu: "ODEME",
-                tutar: cek.kalanBakiye,
-                odemeYontemi: "CEK",
-                aciklama: `Müşteri Çeki Tedarikçiye Ciro Edildi (Çek ID: #C-${cek.id})`
+                type: "EXPENSE" as any,
+                amount: cek.kalanBakiye,
+                paymentMethod: "CHECK" as any,
+                description: `Ciro Edildi (Cek ID: #C-${cek.id})`
             }
         });
 
@@ -164,9 +164,9 @@ export async function getCariEkstre(cariId: number) {
     const DEFAULT_USER_ID = await getKullaniciId();
     const cari = await db.cari.findFirst({ where: { id: cariId, sirketId: DEFAULT_SIRKET_ID } });
     if (!cari) throw new Error("Cari yetkisiz.");
-    const islemler = await db.finansIslem.findMany({
-        where: { cariId, isActive: true },
-        orderBy: { tarih: 'desc' }
+    const islemler = await db.financeTransaction.findMany({
+        where: { cariId },
+        orderBy: { date: 'desc' }
     });
 
     return { cari, islemler };

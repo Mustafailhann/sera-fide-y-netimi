@@ -1,0 +1,23 @@
+[
+  { "id": "exp_mat_01", "name": "Torf", "type": "MATERIAL", "unit": "Litre", "isActive": true },
+  { "id": "exp_mat_02", "name": "Perlit", "type": "MATERIAL", "unit": "Litre", "isActive": true },
+  { "id": "exp_mat_03", "name": "Vermikülit", "type": "MATERIAL", "unit": "Litre", "isActive": true },
+  { "id": "exp_mat_04", "name": "İnsert (Viyol)", "type": "MATERIAL", "unit": "Adet", "isActive": true },
+  { "id": "exp_mat_05", "name": "Strafor", "type": "MATERIAL", "unit": "Adet", "isActive": true },
+  { "id": "exp_mat_06", "name": "Taşıma Kasası", "type": "MATERIAL", "unit": "Adet", "isActive": true },
+  { "id": "exp_mat_07", "name": "Sera Naylonu", "type": "MATERIAL", "unit": "Metre", "isActive": true },
+
+  { "id": "exp_chem_01", "name": "Sıvı/Katı Gübre", "type": "CHEMICAL", "unit": "Kg/Lt", "isActive": true },
+  { "id": "exp_chem_02", "name": "Mantar İlacı (Fungisit)", "type": "CHEMICAL", "unit": "Kg/Lt", "isActive": true },
+  { "id": "exp_chem_03", "name": "Böcek/Zehir İlacı (İnsektisit)", "type": "CHEMICAL", "unit": "Kg/Lt", "isActive": true },
+
+  { "id": "exp_opr_01", "name": "Elektrik", "type": "OPERATIONAL", "unit": "Aylık", "isActive": true },
+  { "id": "exp_opr_02", "name": "Su", "type": "OPERATIONAL", "unit": "Aylık", "isActive": true },
+  { "id": "exp_opr_03", "name": "Kira", "type": "OPERATIONAL", "unit": "Aylık", "isActive": true },
+  { "id": "exp_opr_04", "name": "Nakliye", "type": "OPERATIONAL", "unit": "Sefer", "isActive": true },
+  { "id": "exp_opr_05", "name": "Yakıt Gideri (Kömür/Mazot vb.)", "type": "OPERATIONAL", "unit": "Ton/Lt", "isActive": true },
+  { "id": "exp_opr_06", "name": "İşçilik Ücreti", "type": "OPERATIONAL", "unit": "Yevmiye/Aylık", "isActive": true },
+  { "id": "exp_opr_07", "name": "Yemek Masrafı", "type": "OPERATIONAL", "unit": "Öğün", "isActive": true },
+  { "id": "exp_opr_08", "name": "Sera Naylonu Tamiri", "type": "OPERATIONAL", "unit": "Adet", "isActive": true },
+  { "id": "exp_opr_09", "name": "Cari (Muhtelif) Giderler", "type": "OPERATIONAL", "unit": "Adet", "isActive": true }
+]

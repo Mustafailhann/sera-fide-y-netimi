@@ -1,0 +1,103 @@
+[
+  {
+    "id": "cat_domates",
+    "name": "Domates",
+    "isActive": true,
+    "subCategories": [
+      {
+        "id": "sub_domates_sirik",
+        "name": "Sırık Domates",
+        "variants": [
+          { "id": "var_hibrit", "name": "Hibrit" },
+          { "id": "var_standart", "name": "Standart" }
+        ]
+      },
+      {
+        "id": "sub_domates_normal",
+        "name": "Oturak (Normal) Domates",
+        "variants": [
+          { "id": "var_hibrit", "name": "Hibrit" },
+          { "id": "var_standart", "name": "Standart" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cat_biber",
+    "name": "Biber",
+    "isActive": true,
+    "subCategories": [
+      {
+        "id": "sub_biber_kapya",
+        "name": "Kapya Biber",
+        "variants": [{ "id": "var_standart", "name": "Standart" }]
+      },
+      {
+        "id": "sub_biber_dolmalik",
+        "name": "Dolmalık Biber",
+        "variants": [{ "id": "var_standart", "name": "Standart" }, { "id": "var_hibrit", "name": "Hibrit" }]
+      },
+      {
+        "id": "sub_biber_diger",
+        "name": "Acı / Tatlı / Süs / Kıl Biber",
+        "variants": [{ "id": "var_standart", "name": "Standart" }]
+      }
+    ]
+  },
+  {
+    "id": "cat_kavun_karpuz",
+    "name": "Kavun & Karpuz",
+    "isActive": true,
+    "subCategories": [
+      {
+        "id": "sub_kavun",
+        "name": "Kavun",
+        "variants": [{ "id": "var_hibrit", "name": "Hibrit" }, { "id": "var_standart", "name": "Standart" }]
+      },
+      {
+        "id": "sub_karpuz",
+        "name": "Karpuz",
+        "variants": [{ "id": "var_hibrit", "name": "Hibrit" }, { "id": "var_standart", "name": "Standart" }]
+      }
+    ]
+  },
+  {
+    "id": "cat_patlican",
+    "name": "Patlıcan",
+    "isActive": true,
+    "subCategories": [
+      {
+        "id": "sub_patlican_hepsi",
+        "name": "Tüm Patlıcanlar",
+        "variants": [{ "id": "var_f1", "name": "F1" }, { "id": "var_standart", "name": "Standart" }]
+      }
+    ]
+  },
+  {
+    "id": "cat_salatalik",
+    "name": "Salatalık",
+    "isActive": true,
+    "subCategories": [
+      {
+        "id": "sub_salatalik_sirik",
+        "name": "Sırık Salatalık",
+        "variants": [{ "id": "var_standart", "name": "Standart" }, { "id": "var_hibrit", "name": "Hibrit" }]
+      },
+      {
+        "id": "sub_salatalik_normal",
+        "name": "Normal Salatalık",
+        "variants": [{ "id": "var_standart", "name": "Standart" }]
+      }
+    ]
+  },
+  {
+    "id": "cat_diger",
+    "name": "Diğer Ürünler",
+    "isActive": true,
+    "subCategories": [
+      { "id": "sub_marul", "name": "Marul", "variants": [{ "id": "var_standart", "name": "Standart" }] },
+      { "id": "sub_tutun", "name": "Tütün", "variants": [{ "id": "var_standart", "name": "Standart" }] },
+      { "id": "sub_cilek", "name": "Çilek", "variants": [{ "id": "var_standart", "name": "Standart" }] }
+    ]
+  }
+]

@@ -19,8 +19,8 @@ export default function LoginPage() {
 
                 <form action={loginAction} className="space-y-5">
                     <div className="space-y-2">
-                        <label className="font-extrabold text-slate-700 ml-1 text-sm uppercase tracking-wider">Kayıtlı E-Posta Adresi</label>
-                        <input name="email" type="email" required className="w-full text-lg h-16 px-5 rounded-[1.5rem] bg-slate-50 border-2 border-slate-100 text-slate-800 font-bold focus:ring-4 focus:border-primary focus:ring-primary/20 outline-none transition-all" placeholder="admin@cumaabi.com" defaultValue="admin@cumaabi.com" />
+                        <label className="font-extrabold text-slate-700 ml-1 text-sm uppercase tracking-wider">Kayıtlı İsim</label>
+                        <input name="kullaniciAdi" type="text" required className="w-full text-lg h-16 px-5 rounded-[1.5rem] bg-slate-50 border-2 border-slate-100 text-slate-800 font-bold focus:ring-4 focus:border-primary focus:ring-primary/20 outline-none transition-all" placeholder="Örn: System Admin" defaultValue="System Admin" />
                     </div>
                     <div className="space-y-2 pb-4">
                         <label className="font-extrabold text-slate-700 ml-1 text-sm uppercase tracking-wider">Şifre / Parola</label>

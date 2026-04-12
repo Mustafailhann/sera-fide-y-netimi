@@ -6,10 +6,16 @@ import TeslimatModal from "./TeslimatModal";
 import { Button } from "@/components/ui/button";
 
 export default async function UretimPanosu() {
-    const aktifUretimler = await getAktifUretimler();
-    const tohumStoklari = await getTohumStoklari();
-    const emanetler = await getBekleyenEmanetler();
-    const musteriler = await getMusteriler();
+    const rawAktifUretimler = await getAktifUretimler();
+    const rawTohumStoklari = await getTohumStoklari();
+    const rawEmanetler = await getBekleyenEmanetler();
+    const rawMusteriler = await getMusteriler();
+
+    // Serialize to remove Prisma Decimal and Date objects before passing to Client Components
+    const aktifUretimler = JSON.parse(JSON.stringify(rawAktifUretimler));
+    const tohumStoklari = JSON.parse(JSON.stringify(rawTohumStoklari));
+    const emanetler = JSON.parse(JSON.stringify(rawEmanetler));
+    const musteriler = JSON.parse(JSON.stringify(rawMusteriler));
 
     return (
         <div className="p-4 md:p-10 max-w-6xl mx-auto space-y-6">
@@ -35,7 +41,7 @@ export default async function UretimPanosu() {
                         <p className="text-slate-400 text-sm">Üretime başlamak için hemen yukarıdan "Yeni Üretim Başlat" butonunu kullanın.</p>
                     </div>
                 ) : (
-                    aktifUretimler.map((uretim) => {
+                    aktifUretimler.map((uretim: any) => {
                         // Durum Logics
                         let badgeColor = "bg-slate-100 text-slate-600";
                         let icon = <Sprout className="w-5 h-5" />;

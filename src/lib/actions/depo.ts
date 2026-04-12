@@ -40,14 +40,14 @@ export async function createStokAlim(formData: FormData) {
         // 3. İsteğe bağlı olarak Müşteri/Tedarikçi Borcuna Ekle
         if (cariyeIsle) {
             const toplamTutar = miktar * birimFiyat;
-            await tx.finansIslem.create({
+            await tx.financeTransaction.create({
                 data: {
                     sirketId: DEFAULT_SIRKET_ID,
                     cariId,
-                    islemYonu: "BORCLANMA",
-                    tutar: toplamTutar,
-                    odemeYontemi: "NAKIT",
-                    aciklama: `Depo Stok Alım Faturası - [Birim: ${birimFiyat}₺]`
+                    type: "EXPENSE" as any,
+                    amount: toplamTutar,
+                    paymentMethod: "CASH" as any,
+                    description: `Depo Stok Alım Faturası - [Birim: ${birimFiyat}₺]`
                 }
             });
 
@@ -81,6 +81,10 @@ export async function createEmanetTohum(formData: FormData) {
     const cariId = parseInt(formData.get("cariId") as string);
     const cins = formData.get("cins") as string;
     const miktar = parseInt(formData.get("miktar") as string);
+    
+    // Tarih seçili değilse şimdiki zaman atıyoruz
+    const rawDate = formData.get("teslimAlinmaTarihi") as string;
+    const teslimAlinmaTarihi = rawDate ? new Date(rawDate) : new Date();
 
     if (!cariId || !cins || !miktar) throw new Error("Eksik bilgi!");
 
@@ -94,11 +98,13 @@ export async function createEmanetTohum(formData: FormData) {
             cins,
             miktar,
             kalanMiktar: miktar,
+            teslimAlinmaTarihi,
             durum: "BEKLEMEDE"
         }
     });
 
     revalidatePath("/depo/emanet");
+    return { success: true };
 }
 
 export async function getTedarikciler() {

@@ -1,20 +1,39 @@
 "use server";
 import { db } from "@/lib/db";
-import { encrypt } from "@/lib/auth";
+import { encrypt, decrypt } from "@/lib/auth";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 
 export async function loginAction(formData: FormData) {
-    const email = formData.get("email") as string;
-    const sifre = formData.get("sifre") as string;
+    const kullaniciAdi = (formData.get("kullaniciAdi") as string || "").trim();
+    const sifre = (formData.get("sifre") as string || "").trim();
 
-    const user = await db.kullanici.findUnique({ where: { email } });
-    if (!user) throw new Error("E-posta adresi yanlış veya kayıtlı değil.");
+    const user = await db.kullanici.findFirst({
+        where: {
+            OR: [
+                { email: { equals: kullaniciAdi, mode: 'insensitive' } },
+                { adSoyad: { equals: kullaniciAdi, mode: 'insensitive' } }
+            ]
+        }
+    });
 
-    // Bcrypt hash kontrolü
+    if (!user) throw new Error("Kullanıcı adı yanlış veya kayıtlı değil.");
+
+    // Bcrypt hash kontrolü veya düz metin kontrolü (eski şifreler için uyumluluk)
     const isValid = await bcrypt.compare(sifre, user.sifre);
-    if (!isValid) throw new Error("Girilen şifre hatalı.");
+    const isPlainValid = sifre === user.sifre;
+
+    if (!isValid && !isPlainValid) throw new Error("Girilen şifre hatalı.");
+
+    // Eğer şifre düz metinse (eski sistem), hashleyerek güncelleyelim
+    if (!isValid && isPlainValid) {
+        const hashedPsw = await bcrypt.hash(sifre, 10);
+        await db.kullanici.update({
+            where: { id: user.id },
+            data: { sifre: hashedPsw }
+        });
+    }
 
     if (!user.isActive) throw new Error("Hesabınız sistem yöneticisi tarafından pasife alınmıştır.");
 
@@ -39,4 +58,31 @@ export async function logoutAction() {
     const cookieStore = await cookies();
     cookieStore.delete("session");
     redirect("/login");
+}
+
+
+export async function changePasswordAction(formData: FormData) {
+    const oldPassword = formData.get("oldPassword") as string;
+    const newPassword = formData.get("newPassword") as string;
+
+    const cookieStore = await cookies();
+    const sessionCookie = cookieStore.get("session")?.value;
+    if (!sessionCookie) throw new Error("Oturum bulunamad�");
+    
+    const payload = await decrypt(sessionCookie);
+    if (!payload?.id) throw new Error("Ge�ersiz oturum");
+
+    const user = await db.kullanici.findUnique({ where: { id: payload.id as number } });
+    if (!user) throw new Error("Kullan�c� bulunamad�");
+
+    const isValid = await bcrypt.compare(oldPassword, user.sifre);
+    if (!isValid) throw new Error("Mevcut �ifreniz yanl��.");
+
+    const hashedNew = await bcrypt.hash(newPassword, 10);
+    await db.kullanici.update({
+        where: { id: user.id },
+        data: { sifre: hashedNew }
+    });
+
+    return { success: true };
 }

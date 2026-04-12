@@ -5,8 +5,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import CiroModal from "./CiroModal";
 
 export default async function FinansPage() {
-    const cariler = await getCarilerSummary();
-    const evraklar = await getCekSenetListesi();
+    const rawCariler = await getCarilerSummary();
+    const rawEvraklar = await getCekSenetListesi();
+
+    // Fix for Decimal/Date passing to Client Components error
+    const cariler = JSON.parse(JSON.stringify(rawCariler));
+    const evraklar = JSON.parse(JSON.stringify(rawEvraklar));
 
     return (
         <div className="p-4 md:p-10 max-w-6xl mx-auto space-y-6">

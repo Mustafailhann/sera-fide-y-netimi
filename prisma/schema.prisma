@@ -18,17 +18,16 @@ model Sirket {
   createdAt DateTime  @default(now())
   deletedAt DateTime?
 
-  Kullanicilar    Kullanici[]
-  Cariler         Cari[]
-  Kategoriler     Kategori[]
-  StokKartlari    StokKarti[]
-  UretimPartiler  UretimParti[]
-  Giderler        Gider[]
-  CekSenetler     CekSenet[]
-  EmanetTohumlar  EmanetTohum[]
-  StokHareketleri StokHareketi[]
-  FinansIslemleri FinansIslem[]
-  TeslimatFisleri TeslimatFisi[]
+  Kullanicilar       Kullanici[]
+  Cariler            Cari[]
+  Kategoriler        Kategori[]
+  StokKartlari       StokKarti[]
+  UretimPartiler     UretimParti[]
+  CekSenetler        CekSenet[]
+  EmanetTohumlar     EmanetTohum[]
+  StokHareketleri    StokHareketi[]
+  FinanceTransaction FinanceTransaction[]
+  TeslimatFisleri    TeslimatFisi[]
 }
 
 // ============================================
@@ -77,11 +76,10 @@ model Cari {
   createdAt DateTime  @default(now())
   deletedAt DateTime?
 
-  Giderler       Gider[]
-  FinansIslemler FinansIslem[]
-  CekSenetler    CekSenet[]
-  EmanetTohumlar EmanetTohum[]
-  UretimPartiler UretimParti[]
+  CekSenetler        CekSenet[]
+  EmanetTohumlar     EmanetTohum[]
+  UretimPartiler     UretimParti[]
+  FinanceTransaction FinanceTransaction[]
 }
 
 // ============================================
@@ -102,7 +100,6 @@ model Kategori {
   tip      KategoriTip
 
   StokKartlari StokKarti[]
-  Giderler     Gider[]
 }
 
 model StokKarti {
@@ -209,9 +206,9 @@ model UretimParti {
   isActive              Boolean          @default(true)
   deletedAt             DateTime?
 
-  Giderler        Gider[]
-  TeslimatFisleri TeslimatFisi[]
-  StokHareketler  StokHareketi[]
+  TeslimatFisleri    TeslimatFisi[]
+  StokHareketler     StokHareketi[]
+  FinanceTransaction FinanceTransaction[]
 }
 
 model TeslimatFisi {
@@ -235,50 +232,58 @@ model TeslimatFisi {
 // ============================================
 // 5. FİNANS VE GİDER YÖNETİMİ
 // ============================================
-model Gider {
-  id            Int          @id @default(autoincrement())
-  sirketId      Int
-  sirket        Sirket       @relation(fields: [sirketId], references: [id])
-  kategoriId    Int
-  kategori      Kategori     @relation(fields: [kategoriId], references: [id])
-  uretimPartiId Int?
-  uretimParti   UretimParti? @relation(fields: [uretimPartiId], references: [id])
-  cariId        Int?         
-  cari          Cari?        @relation(fields: [cariId], references: [id])
-  tutar         Decimal      @db.Decimal(10, 2)
-  tarih         DateTime     @default(now())
-  aciklama      String?
-  isActive      Boolean      @default(true)
-  deletedAt     DateTime?
+enum TransactionType {
+  INCOME
+  EXPENSE
 }
 
-enum IslemYonu {
-  BORCLANMA
-  TAHSILAT
-  ODEME
+enum ExpenseCategoryType {
+  ELECTRICITY
+  WATER
+  RENT
+  LABOR
+  FREIGHT
+  MAINTENANCE
+  TAX
+  MATERIAL_PURCHASE
+  OTHER
 }
 
-enum OdemeYontemi {
-  NAKIT
-  KREDI_KARTI
-  CEK
-  SENET
-  HAVALE_EFT
+enum IncomeCategoryType {
+  SEEDLING_SALE
+  SERVICE_FEE
+  CONSULTING
+  OTHER
 }
 
-model FinansIslem {
-  id           Int          @id @default(autoincrement())
-  sirketId     Int
-  sirket       Sirket       @relation(fields: [sirketId], references: [id])
-  cariId       Int
-  cari         Cari         @relation(fields: [cariId], references: [id])
-  islemYonu    IslemYonu
-  tutar        Decimal      @db.Decimal(10, 2)
-  odemeYontemi OdemeYontemi
-  tarih        DateTime     @default(now())
-  aciklama     String?
-  isActive     Boolean      @default(true)
-  deletedAt    DateTime?
+enum PaymentMethod {
+  CASH
+  CREDIT_CARD
+  BANK_TRANSFER
+  CHECK
+  PROMISSORY_NOTE
+  OPEN_ACCOUNT
+}
+
+model FinanceTransaction {
+  id              Int                  @id @default(autoincrement())
+  sirketId        Int
+  sirket          Sirket               @relation(fields: [sirketId], references: [id])
+  type            TransactionType
+  expenseCategory ExpenseCategoryType?
+  incomeCategory  IncomeCategoryType?
+  amount          Decimal              @db.Decimal(10, 2)
+  paymentMethod   PaymentMethod
+  date            DateTime             @default(now())
+  description     String?
+  referenceId     String?              
+  cariId          Int?                 
+  cari            Cari?                @relation(fields: [cariId], references: [id])
+  uretimPartiId   Int?
+  uretimParti     UretimParti?         @relation(fields: [uretimPartiId], references: [id])
+  createdAt       DateTime             @default(now())
+  isActive        Boolean              @default(true)
+  deletedAt       DateTime?
 }
 
 enum BelgeTipi {

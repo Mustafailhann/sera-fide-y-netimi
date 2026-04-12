@@ -14,7 +14,7 @@ export async function createKategori(formData: FormData) {
   if (!ad || !tip) throw new Error("Kategori Adı ve Tipi zorunludur!");
 
   await db.kategori.create({
-    data: { sirketId: DEFAULT_SIRKET_ID, ad, tip }
+    data: { sirketId: DEFAULT_SIRKET_ID, ad, tip: tip as any }
   });
 
   revalidatePath("/stok-kartlari");
